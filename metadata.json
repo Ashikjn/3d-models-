@@ -1,0 +1,6 @@
+{
+  "name": "FlatCast 3D Character & MP4 Studio",
+  "description": "Original 3D flat-vector character model studio with skeletal animations, facial expressions, and deterministic MP4 video rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
