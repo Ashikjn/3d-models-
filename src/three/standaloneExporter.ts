@@ -16,6 +16,7 @@ import dragonFarmRigRaw from './dragonFruitFarmRig.ts?raw';
 import appleDateFarmRigRaw from './appleDateFarmRig.ts?raw';
 import hydroponicRooftopRigRaw from './hydroponicRooftopRig.ts?raw';
 import machaGoatFarmRigRaw from './machaGoatFarmRig.ts?raw';
+import rooftopPigeonFarmRigRaw from './rooftopPigeonFarmRig.ts?raw';
 import { triggerBlobDownload } from './mp4Exporter';
 import type { StudioState } from '../types/studio';
 
@@ -987,6 +988,42 @@ export function downloadStandaloneMachaGoatFarmModule(
     format === 'txt' ? 'text/plain;charset=utf-8' : 'text/typescript;charset=utf-8';
   const ext = format === 'txt' ? 'txt' : 'ts';
   const filename = `flatcast-macha-goat-farm-${currentState.machaGoatFarm.shot}-${currentState.machaGoatFarm.weather}.${ext}`;
+  const blob = new Blob([source], { type: mime });
+  triggerBlobDownload(blob, filename);
+}
+
+export function buildStandaloneRooftopPigeonFarmModule(currentState: StudioState): string {
+  const rigSection = stripLocalImports(rooftopPigeonFarmRigRaw);
+  const savedSection = `export const SAVED_PIGEON_FARM_CONFIG = ${JSON.stringify(currentState.rooftopPigeonFarm, null, 2)} as const;`;
+  return [
+    '/**',
+    ' * Standalone Rooftop Pigeon Farm in Bangladesh — Three.js r186',
+    ' * Exported from FlatCast 3D Studio',
+    ' *',
+    ' * Usage:',
+    ' *   import { createRooftopPigeonFarm, SAVED_PIGEON_FARM_CONFIG } from "./flatcast-rooftop-pigeon-farm";',
+    ' *   const farm = createRooftopPigeonFarm(SAVED_PIGEON_FARM_CONFIG);',
+    ' *   scene.add(farm.root);',
+    ' *   // In animation loop:',
+    ' *   farm.update(elapsedSeconds, deltaSeconds);',
+    ' */',
+    "import * as THREE from 'three';",
+    '// --- Rooftop Pigeon Farm 3D Rig ---',
+    rigSection,
+    '// --- Saved Default Configuration ---',
+    savedSection,
+  ].join('\n\n');
+}
+
+export function downloadStandaloneRooftopPigeonFarmModule(
+  currentState: StudioState,
+  format: 'ts' | 'txt' = 'ts'
+): void {
+  const source = buildStandaloneRooftopPigeonFarmModule(currentState);
+  const mime =
+    format === 'txt' ? 'text/plain;charset=utf-8' : 'text/typescript;charset=utf-8';
+  const ext = format === 'txt' ? 'txt' : 'ts';
+  const filename = `flatcast-rooftop-pigeon-farm-${currentState.rooftopPigeonFarm.scene}-${currentState.rooftopPigeonFarm.lighting}.${ext}`;
   const blob = new Blob([source], { type: mime });
   triggerBlobDownload(blob, filename);
 }

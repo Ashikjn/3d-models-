@@ -15,6 +15,7 @@ import type { DragonFarmController } from './dragonFruitFarmRig';
 import type { AppleDateFarmController } from './appleDateFarmRig';
 import type { HydroponicRooftopController } from './hydroponicRooftopRig';
 import type { MachaGoatFarmController } from './machaGoatFarmRig';
+import type { RooftopPigeonFarmController } from './rooftopPigeonFarmRig';
 import type { BdFishSpeciesId, WardrobeConfig } from '../types/studio';
 
 function exportCharacterModel(
@@ -843,5 +844,58 @@ export function exportMachaGoatFarmJSON(
   filename = 'flatcast-macha-goat-farm.json'
 ): Promise<void> {
   return exportMachaGoatFarmModel(ctrl, false, filename);
+}
+
+function exportRooftopPigeonFarmModel(
+  ctrl: RooftopPigeonFarmController,
+  binary: boolean,
+  filename: string
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const prevVisible = ctrl.root.visible;
+    ctrl.root.visible = true;
+    ctrl.setExportPBRMode(true);
+    const exporter = new GLTFExporter();
+    exporter.parse(
+      ctrl.root,
+      (result) => {
+        ctrl.setExportPBRMode(false);
+        ctrl.root.visible = prevVisible;
+        if (result instanceof ArrayBuffer) {
+          const blob = new Blob([result], { type: 'model/gltf-binary' });
+          triggerBlobDownload(blob, filename);
+          resolve();
+        } else {
+          const json = JSON.stringify(result);
+          const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          resolve();
+        }
+      },
+      (err) => {
+        ctrl.setExportPBRMode(false);
+        ctrl.root.visible = prevVisible;
+        reject(err);
+      },
+      {
+        binary,
+        onlyVisible: true,
+      }
+    );
+  });
+}
+
+export function exportRooftopPigeonFarmGLB(
+  ctrl: RooftopPigeonFarmController,
+  filename = 'flatcast-rooftop-pigeon-farm.glb'
+): Promise<void> {
+  return exportRooftopPigeonFarmModel(ctrl, true, filename);
+}
+
+export function exportRooftopPigeonFarmJSON(
+  ctrl: RooftopPigeonFarmController,
+  filename = 'flatcast-rooftop-pigeon-farm.json'
+): Promise<void> {
+  return exportRooftopPigeonFarmModel(ctrl, false, filename);
 }
 

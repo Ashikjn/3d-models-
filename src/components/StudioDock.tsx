@@ -61,6 +61,9 @@ import {
   MACHA_WEATHER_OPTIONS,
   MACHA_SHIRT_OPTIONS,
   MACHA_PROP_OPTIONS,
+  PIGEON_SCENE_OPTIONS,
+  PIGEON_LIGHTING_OPTIONS,
+  PIGEON_SHIRT_OPTIONS,
   VIDEO_DIMENSIONS,
   WORLD_ANCHOR_OPTIONS,
   WORLD_GROUP_OPTIONS,
@@ -96,6 +99,7 @@ import {
   type AppleDateFarmConfig,
   type HydroponicRooftopConfig,
   type MachaGoatFarmConfig,
+  type RooftopPigeonFarmConfig,
   type VideoAspectId,
   type VideoExportSettings,
   type WardrobeConfig,
@@ -138,6 +142,7 @@ interface StudioDockProps {
   onUpdateAppleDateFarm: (patch: Partial<AppleDateFarmConfig>) => void;
   onUpdateHydroponicRooftop: (patch: Partial<HydroponicRooftopConfig>) => void;
   onUpdateMachaGoatFarm: (patch: Partial<MachaGoatFarmConfig>) => void;
+  onUpdateRooftopPigeonFarm: (patch: Partial<RooftopPigeonFarmConfig>) => void;
   onSelectCharacter: (characterId: CharacterArchetypeId) => void;
   onUpdateExportSettings: (patch: Partial<VideoExportSettings>) => void;
   onSelectCameraPreset: (preset: CameraPresetId) => void;
@@ -150,8 +155,8 @@ interface StudioDockProps {
   onCancelExportMP4: () => void;
   onExportGLB: () => void;
   onExportJSON: () => void;
-  onExportAssetJSON: (asset: 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => void;
-  onExportAssetTXT: (asset: 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => void;
+  onExportAssetJSON: (asset: 'rooftop-pigeon-farm' | 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => void;
+  onExportAssetTXT: (asset: 'rooftop-pigeon-farm' | 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => void;
   onExportStandalone: (format: 'ts' | 'txt') => void;
   onExportCharacterStandalone: (format: 'ts' | 'txt') => void;
   onPreviewRenderedVideo: () => void;
@@ -266,6 +271,7 @@ export const StudioDock: React.FC<StudioDockProps> = ({
   onUpdateAppleDateFarm,
   onUpdateHydroponicRooftop,
   onUpdateMachaGoatFarm,
+  onUpdateRooftopPigeonFarm,
   onSelectCharacter,
   onUpdateExportSettings,
   onSelectCameraPreset,
@@ -349,6 +355,7 @@ export const StudioDock: React.FC<StudioDockProps> = ({
             </span>
             {(
               [
+                ['rooftop-pigeon-farm', 'Rooftop Pigeons'],
                 ['macha-goat-farm', 'Macha Goats'],
                 ['hydroponic-rooftop', 'Hydro Rooftop'],
                 ['apple-date-farm', 'Apple & Dates'],
@@ -384,7 +391,36 @@ export const StudioDock: React.FC<StudioDockProps> = ({
             })}
           </div>
 
-          {studio.mode === 'macha-goat-farm' ? (
+          {studio.mode === 'rooftop-pigeon-farm' ? (
+            <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
+              <span className="text-xs font-medium text-slate-500 whitespace-nowrap shrink-0">
+                Scene
+              </span>
+              {PIGEON_SCENE_OPTIONS.map((s) => {
+                const active = studio.rooftopPigeonFarm.scene === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdateRooftopPigeonFarm({
+                        scene: s.id,
+                        autoPlayScenes: false,
+                        lighting: s.id === 'scene-6' ? 'golden-hour' : 'daylight',
+                      })
+                    }
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'border-[#1B7F80] bg-[#1B7F80] text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {s.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          ) : studio.mode === 'macha-goat-farm' ? (
             <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
               <span className="text-xs font-medium text-slate-500 whitespace-nowrap shrink-0">
                 Shot
@@ -784,6 +820,115 @@ export const StudioDock: React.FC<StudioDockProps> = ({
         </div>
 
         {/* TAB 1: MOTION (APPLE & SAUDI DATE PALM FARM) */}
+        {/* TAB 1: MOTION & SCENES (ROOFTOP PIGEON FARM IN BANGLADESH) */}
+        {activeTab === 'motion' && studio.mode === 'rooftop-pigeon-farm' && (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onUpdateStudio({ isPlaying: !studio.isPlaying })}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {studio.isPlaying ? (
+                    <>
+                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Play</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextAuto = !studio.rooftopPigeonFarm.autoPlayScenes;
+                    onUpdateRooftopPigeonFarm({
+                      autoPlayScenes: nextAuto,
+                      scene:
+                        nextAuto && studio.rooftopPigeonFarm.scene === 'overview'
+                          ? 'scene-1'
+                          : studio.rooftopPigeonFarm.scene,
+                    });
+                  }}
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    studio.rooftopPigeonFarm.autoPlayScenes
+                      ? 'border-[#1B7F80] bg-[#1B7F80] text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {studio.rooftopPigeonFarm.autoPlayScenes ? 'Auto-Tour: Playing' : 'Auto-Tour Scenes 1–6'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateRooftopPigeonFarm({ showSafeZone: !studio.rooftopPigeonFarm.showSafeZone })
+                  }
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    studio.rooftopPigeonFarm.showSafeZone
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {studio.rooftopPigeonFarm.showSafeZone ? '9:16 Guide: On' : '9:16 Guide: Off'}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PIGEON_LIGHTING_OPTIONS.map((l) => {
+                  const active = studio.rooftopPigeonFarm.lighting === l.id;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => onUpdateRooftopPigeonFarm({ lighting: l.id })}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? l.id === 'golden-hour'
+                            ? 'border-[#D97706] bg-[#D97706] text-white'
+                            : 'border-[#0284C7] bg-[#0284C7] text-white'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateRooftopPigeonFarm({ showWingTape: !studio.rooftopPigeonFarm.showWingTape })
+                }
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  studio.rooftopPigeonFarm.showWingTape
+                    ? 'border-[#B45309] bg-[#F59E0B]/15 text-[#92400E]'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {studio.rooftopPigeonFarm.showWingTape ? 'Wing Tape: On' : 'Wing Tape: Off'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateRooftopPigeonFarm({ showColorDoors: !studio.rooftopPigeonFarm.showColorDoors })
+                }
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  studio.rooftopPigeonFarm.showColorDoors
+                    ? 'border-[#2563EB] bg-[#2563EB]/12 text-[#1D4ED8]'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {studio.rooftopPigeonFarm.showColorDoors ? 'Color Doors: On' : 'Color Doors: Off'}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* TAB 1: MOTION & SHOTS (MODERN MACHA GOAT FARM) */}
         {activeTab === 'motion' && studio.mode === 'macha-goat-farm' && (
           <div className="space-y-2.5">
@@ -3146,6 +3291,36 @@ export const StudioDock: React.FC<StudioDockProps> = ({
           </div>
         )}
 
+        {/* TAB 2: SCENES & STORYBOARD (ROOFTOP PIGEON FARM) */}
+        {activeTab === 'face' && studio.mode === 'rooftop-pigeon-farm' && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {PIGEON_SCENE_OPTIONS.map((s) => {
+              const active = studio.rooftopPigeonFarm.scene === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() =>
+                    onUpdateRooftopPigeonFarm({
+                      scene: s.id,
+                      autoPlayScenes: false,
+                      lighting: s.id === 'scene-6' ? 'golden-hour' : 'daylight',
+                    })
+                  }
+                  className={`flex flex-col items-start gap-0.5 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[#1B7F80] bg-[#1B7F80]/10'
+                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="text-xs font-semibold text-slate-900">{s.shortLabel}</span>
+                  <span className="text-[10px] text-slate-500">{s.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* TAB 2: SHOTS & STORYBOARD (MODERN MACHA GOAT FARM) */}
         {activeTab === 'face' && studio.mode === 'macha-goat-farm' && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -3298,7 +3473,8 @@ export const StudioDock: React.FC<StudioDockProps> = ({
           studio.mode !== 'dragon-farm' &&
           studio.mode !== 'apple-date-farm' &&
           studio.mode !== 'hydroponic-rooftop' &&
-          studio.mode !== 'macha-goat-farm' && (
+          studio.mode !== 'macha-goat-farm' &&
+          studio.mode !== 'rooftop-pigeon-farm' && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -3940,6 +4116,55 @@ export const StudioDock: React.FC<StudioDockProps> = ({
           </div>
         )}
 
+        {/* TAB 3: FARMER OUTFIT (ROOFTOP PIGEON FARM) */}
+        {activeTab === 'wardrobe' && studio.mode === 'rooftop-pigeon-farm' && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateRooftopPigeonFarm({ showFarmer: !studio.rooftopPigeonFarm.showFarmer })
+              }
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                studio.rooftopPigeonFarm.showFarmer
+                  ? 'border-[#1B7F80] bg-[#1B7F80]/12 text-[#125657]'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {studio.rooftopPigeonFarm.showFarmer ? 'Farmer: On' : 'Farmer: Off'}
+            </button>
+            {PIGEON_SHIRT_OPTIONS.map((shirt) => (
+              <button
+                key={shirt.id}
+                type="button"
+                onClick={() => onUpdateRooftopPigeonFarm({ farmerShirt: shirt.id })}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  studio.rooftopPigeonFarm.farmerShirt === shirt.id
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-full border border-white/40"
+                  style={{ backgroundColor: shirt.hex }}
+                />
+                <span>{shirt.label}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateRooftopPigeonFarm({
+                  farmerBottom:
+                    studio.rooftopPigeonFarm.farmerBottom === 'trousers' ? 'lungi' : 'trousers',
+                })
+              }
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              {studio.rooftopPigeonFarm.farmerBottom === 'lungi' ? 'Plaid Lungi' : 'Trousers'}
+            </button>
+          </div>
+        )}
+
         {/* TAB 3: FARMER & PROPS (MODERN MACHA GOAT FARM) */}
         {activeTab === 'wardrobe' && studio.mode === 'macha-goat-farm' && (
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4200,7 +4425,8 @@ export const StudioDock: React.FC<StudioDockProps> = ({
           studio.mode !== 'dragon-farm' &&
           studio.mode !== 'apple-date-farm' &&
           studio.mode !== 'hydroponic-rooftop' &&
-          studio.mode !== 'macha-goat-farm' && (
+          studio.mode !== 'macha-goat-farm' &&
+          studio.mode !== 'rooftop-pigeon-farm' && (
           <div className="space-y-3">
             {/* Quick Original Outfit Presets + Style Selector */}
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4417,6 +4643,17 @@ export const StudioDock: React.FC<StudioDockProps> = ({
             {/* Mode Switcher + Quick Sky/Chroma */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => onUpdateStudio({ mode: 'rooftop-pigeon-farm' })}
+                  className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    studio.mode === 'rooftop-pigeon-farm'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Rooftop Pigeons
+                </button>
                 <button
                   type="button"
                   onClick={() => onUpdateStudio({ mode: 'macha-goat-farm' })}
@@ -5015,6 +5252,8 @@ export const StudioDock: React.FC<StudioDockProps> = ({
                             ? 'Hydro (.TS)'
                             : studio.mode === 'macha-goat-farm'
                             ? 'Macha (.TS)'
+                            : studio.mode === 'rooftop-pigeon-farm'
+                            ? 'Pigeons (.TS)'
                             : 'Char (.TS)'}
                         </span>
                       </button>
@@ -5057,6 +5296,8 @@ export const StudioDock: React.FC<StudioDockProps> = ({
                             ? 'Hydro (.GLB)'
                             : studio.mode === 'macha-goat-farm'
                             ? 'Macha (.GLB)'
+                            : studio.mode === 'rooftop-pigeon-farm'
+                            ? 'Pigeons (.GLB)'
                             : 'Char (.GLB)'}
                         </span>
                       </button>
@@ -5088,6 +5329,32 @@ export const StudioDock: React.FC<StudioDockProps> = ({
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-800 truncate">
+                      Rooftop Pigeon Farm (BD)
+                    </div>
+                    <div className="text-[10px] text-slate-500 truncate">
+                      {PIGEON_SCENE_OPTIONS.find((s) => s.id === studio.rooftopPigeonFarm.scene)?.shortLabel} · {studio.rooftopPigeonFarm.lighting}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onExportAssetJSON('rooftop-pigeon-farm')}
+                      className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      .JSON
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onExportAssetTXT('rooftop-pigeon-farm')}
+                      className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-[#1B7F80] hover:bg-slate-100 cursor-pointer"
+                    >
+                      .TXT
+                    </button>
+                  </div>
+                </div>
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-slate-800 truncate">

@@ -33,6 +33,8 @@ import {
   exportHydroponicRooftopJSON,
   exportMachaGoatFarmGLB,
   exportMachaGoatFarmJSON,
+  exportRooftopPigeonFarmGLB,
+  exportRooftopPigeonFarmJSON,
   exportWorldGLB,
   exportWorldJSON,
 } from './glbExporter';
@@ -50,12 +52,14 @@ import { createDragonFruitFarm, type DragonFarmController } from './dragonFruitF
 import { createAppleDateFarm, type AppleDateFarmController } from './appleDateFarmRig';
 import { createHydroponicRooftop, type HydroponicRooftopController } from './hydroponicRooftopRig';
 import { createMachaGoatFarm, type MachaGoatFarmController } from './machaGoatFarmRig';
+import { createRooftopPigeonFarm, type RooftopPigeonFarmController } from './rooftopPigeonFarmRig';
 import type { FrameRenderContext } from './mp4Exporter';
 import {
   APPLE_DATE_WEATHER_OPTIONS,
   DRAGON_FARM_MOOD_OPTIONS,
   HYDRO_SHOT_OPTIONS,
   MACHA_SHOT_OPTIONS,
+  PIGEON_SCENE_OPTIONS,
   WORLD_SHOT_PRESETS,
   type AnimationClipId,
   type BackdropId,
@@ -178,6 +182,8 @@ export class StudioEngine {
   private hydroShotClock = 0;
   private readonly machaGoatFarm: MachaGoatFarmController;
   private machaShotClock = 0;
+  private readonly rooftopPigeonFarm: RooftopPigeonFarmController;
+  private pigeonSceneClock = 0;
   private readonly clips: Record<AnimationClipId, THREE.AnimationClip>;
   private readonly mixer: THREE.AnimationMixer;
   private readonly actions: Record<AnimationClipId, THREE.AnimationAction>;
@@ -392,6 +398,9 @@ export class StudioEngine {
 
     this.machaGoatFarm = createMachaGoatFarm(initialState.machaGoatFarm);
     this.scene.add(this.machaGoatFarm.root);
+
+    this.rooftopPigeonFarm = createRooftopPigeonFarm(initialState.rooftopPigeonFarm);
+    this.scene.add(this.rooftopPigeonFarm.root);
 
     this.clips = createCharacterAnimationClips();
     this.mixer = new THREE.AnimationMixer(this.rig.root);
@@ -624,10 +633,11 @@ export class StudioEngine {
     const isAppleDate = next.mode === 'apple-date-farm';
     const isHydro = next.mode === 'hydroponic-rooftop';
     const isMacha = next.mode === 'macha-goat-farm';
+    const isPigeon = next.mode === 'rooftop-pigeon-farm';
 
     this.world.root.visible = isWorld;
     this.rig.root.visible =
-      !isCow && !isBear && !isRaccoon && !isFish && !isTiger && !isTigerCub && !isGoat && !isHilsa && !isBdFish && !isDragonFarm && !isAppleDate && !isHydro && !isMacha;
+      !isCow && !isBear && !isRaccoon && !isFish && !isTiger && !isTigerCub && !isGoat && !isHilsa && !isBdFish && !isDragonFarm && !isAppleDate && !isHydro && !isMacha && !isPigeon;
     this.cowCalf.root.visible = isCow;
     this.bear.root.visible = isBear;
     this.raccoon.root.visible = isRaccoon;
@@ -641,6 +651,7 @@ export class StudioEngine {
     this.appleDateFarm.root.visible = isAppleDate;
     this.hydroponicRooftop.root.visible = isHydro;
     this.machaGoatFarm.root.visible = isMacha;
+    this.rooftopPigeonFarm.root.visible = isPigeon;
     this.floorMesh.visible =
       !isWorld &&
       !isFish &&
@@ -650,14 +661,15 @@ export class StudioEngine {
       !isAppleDate &&
       !isHydro &&
       !isMacha &&
+      !isPigeon &&
       !(isTiger && next.tiger.showJungle) &&
       !(isTigerCub && next.tigerCub.showMeadow) &&
       !(isGoat && next.goat.showPasture);
     this.contactShadowMesh.visible =
-      !isWorld && !isCow && !isBear && !isRaccoon && !isFish && !isTiger && !isTigerCub && !isGoat && !isHilsa && !isBdFish && !isDragonFarm && !isAppleDate && !isHydro && !isMacha;
+      !isWorld && !isCow && !isBear && !isRaccoon && !isFish && !isTiger && !isTigerCub && !isGoat && !isHilsa && !isBdFish && !isDragonFarm && !isAppleDate && !isHydro && !isMacha && !isPigeon;
 
     // Crisp Cinema 4D / Blender isometric FOV in dragon-farm mode; 36° cinematic bright framing in apple-date-farm; 44°/46° safe-zone framing in vertical shorts
-    const desiredFov = isDragonFarm ? 30 : isAppleDate ? 36 : isHydro ? 44 : isMacha ? 46 : 40;
+    const desiredFov = isDragonFarm ? 30 : isAppleDate ? 36 : isHydro || isPigeon ? 44 : isMacha ? 46 : 40;
     if (this.camera.fov !== desiredFov) {
       this.camera.fov = desiredFov;
       this.camera.updateProjectionMatrix();
@@ -676,11 +688,11 @@ export class StudioEngine {
       (isDragonFarm && next.dragonFarm.shadingMode === 'flat-cel')
         ? THREE.NoToneMapping
         : THREE.ACESFilmicToneMapping;
-    this.controls.minDistance = isWorld ? 0.5 : isCow ? 1.2 : isBear ? 1.2 : isRaccoon ? 0.95 : isFish ? 1.0 : isDragonFarm ? 1.8 : isAppleDate ? 1.4 : isHydro ? 0.85 : isMacha ? 2.2 : isBdFish ? 0.35 : isHilsa ? 0.85 : isTiger ? 1.15 : isTigerCub ? 0.8 : isGoat ? 1.05 : 0.9;
-    this.controls.maxDistance = isWorld ? 210.0 : isCow ? 12.0 : isBear ? 10.0 : isRaccoon ? 9.5 : isFish ? 22.0 : isDragonFarm ? 88.0 : isAppleDate ? 220.0 : isHydro ? 68.0 : isMacha ? 72.0 : isBdFish ? 14.0 : isHilsa ? 10.5 : isTiger ? 11.5 : isTigerCub ? 9.5 : isGoat ? 11.5 : 6.0;
-    this.controls.minPolarAngle = isWorld || isFish || isHilsa || isBdFish ? 0.04 : isDragonFarm || isAppleDate || isHydro || isMacha ? 0.14 : 0.12;
-    this.controls.maxPolarAngle = isWorld || isFish || isHilsa || isBdFish ? Math.PI * 0.96 : isAppleDate ? Math.PI * 0.49 : isHydro || isMacha ? Math.PI * 0.52 : isDragonFarm ? Math.PI * 0.48 : Math.PI * 0.56;
-    this.controls.screenSpacePanning = isWorld || isFish || isHilsa || isBdFish || isDragonFarm || isAppleDate || isHydro || isMacha;
+    this.controls.minDistance = isWorld ? 0.5 : isCow ? 1.2 : isBear ? 1.2 : isRaccoon ? 0.95 : isFish ? 1.0 : isDragonFarm ? 1.8 : isAppleDate ? 1.4 : isHydro ? 0.85 : isPigeon ? 0.9 : isMacha ? 2.2 : isBdFish ? 0.35 : isHilsa ? 0.85 : isTiger ? 1.15 : isTigerCub ? 0.8 : isGoat ? 1.05 : 0.9;
+    this.controls.maxDistance = isWorld ? 210.0 : isCow ? 12.0 : isBear ? 10.0 : isRaccoon ? 9.5 : isFish ? 22.0 : isDragonFarm ? 88.0 : isAppleDate ? 220.0 : isHydro ? 68.0 : isPigeon ? 58.0 : isMacha ? 72.0 : isBdFish ? 14.0 : isHilsa ? 10.5 : isTiger ? 11.5 : isTigerCub ? 9.5 : isGoat ? 11.5 : 6.0;
+    this.controls.minPolarAngle = isWorld || isFish || isHilsa || isBdFish ? 0.04 : isDragonFarm || isAppleDate || isHydro || isMacha || isPigeon ? 0.14 : 0.12;
+    this.controls.maxPolarAngle = isWorld || isFish || isHilsa || isBdFish ? Math.PI * 0.96 : isAppleDate ? Math.PI * 0.49 : isHydro || isMacha || isPigeon ? Math.PI * 0.52 : isDragonFarm ? Math.PI * 0.48 : Math.PI * 0.56;
+    this.controls.screenSpacePanning = isWorld || isFish || isHilsa || isBdFish || isDragonFarm || isAppleDate || isHydro || isMacha || isPigeon;
     this.controls.panSpeed = isWorld ? 1.25 : 0.85;
     this.controls.zoomSpeed = isWorld ? 1.35 : 1.0;
 
@@ -708,8 +720,9 @@ export class StudioEngine {
     this.appleDateFarm.applyConfig(next.appleDateFarm);
     this.hydroponicRooftop.applyConfig(next.hydroponicRooftop);
     this.machaGoatFarm.applyConfig(next.machaGoatFarm);
+    this.rooftopPigeonFarm.applyConfig(next.rooftopPigeonFarm);
 
-    if (!isDragonFarm && !isAppleDate && !isHydro && !isMacha) {
+    if (!isDragonFarm && !isAppleDate && !isHydro && !isMacha && !isPigeon) {
       this.keyLight.color.set('#FFF6EA');
       this.hemiLight.color.set('#E6F3FF');
       this.hemiLight.groundColor.set('#8B95A5');
@@ -824,6 +837,24 @@ export class StudioEngine {
       this.rimLight.color.set('#D6EDFF');
       this.rimLight.intensity = 0.62;
       this.rimLight.position.set(-14.0, 9.0, -12.0);
+    } else if (isPigeon) {
+      const isGolden = next.rooftopPigeonFarm.lighting === 'golden-hour';
+      this.keyLight.color.set(isGolden ? '#FFD09A' : '#FFF8E6');
+      this.keyLight.intensity = isGolden ? 2.15 : 1.95;
+      this.keyLight.position.set(isGolden ? -12.0 : 10.5, isGolden ? 9.5 : 17.0, isGolden ? 11.0 : 13.0);
+      this.keyLight.shadow.camera.far = 68;
+      const d = 18.0;
+      this.keyLight.shadow.camera.left = -d;
+      this.keyLight.shadow.camera.right = d;
+      this.keyLight.shadow.camera.top = d;
+      this.keyLight.shadow.camera.bottom = -d;
+      this.keyLight.shadow.camera.updateProjectionMatrix();
+      this.hemiLight.color.set(isGolden ? '#FFD8B0' : '#9AD8FF');
+      this.hemiLight.groundColor.set(isGolden ? '#B68A6E' : '#8BA4B8');
+      this.hemiLight.intensity = isGolden ? 1.15 : 1.25;
+      this.rimLight.color.set(isGolden ? '#FFC996' : '#CCE9FF');
+      this.rimLight.intensity = isGolden ? 0.85 : 0.65;
+      this.rimLight.position.set(isGolden ? 11.0 : -11.0, 8.0, -10.0);
     } else if (isBear || isRaccoon || isTiger || isTigerCub || isGoat || isHilsa || isBdFish) {
       this.keyLight.position.set(3.8, 5.6, 4.2);
       this.keyLight.shadow.camera.far = 22;
@@ -1243,6 +1274,33 @@ export class StudioEngine {
         }
         this.orbitCameraEnabled = next.cameraPreset === 'orbit';
         if (immediate) {
+          this.camera.position.copy(this.targetCamPos);
+          this.controls.target.copy(this.targetCtrlPos);
+          this.controls.update();
+          this.transitioningCamera = false;
+          this.useBezierCam = false;
+        } else {
+          this.camStartPos.copy(this.camera.position);
+          this.ctrlStartPos.copy(this.controls.target);
+          this.camTransitionElapsed = 0;
+          this.useBezierCam = true;
+          this.transitioningCamera = true;
+        }
+      }
+    } else if (isPigeon) {
+      const sceneChanged = next.rooftopPigeonFarm.scene !== prev.rooftopPigeonFarm.scene;
+      if (immediate || next.mode !== prev.mode || sceneChanged || next.cameraPreset !== prev.cameraPreset) {
+        this.pigeonSceneClock = 0;
+        this.rooftopPigeonFarm.setSceneProgress(next.rooftopPigeonFarm.scene, 0);
+        const camPose = this.rooftopPigeonFarm.getSceneCamera(next.rooftopPigeonFarm.scene, 0);
+        this.targetCamPos.copy(camPose.position);
+        this.targetCtrlPos.copy(camPose.target);
+        if (this.camera.fov !== camPose.fov) {
+          this.camera.fov = camPose.fov;
+          this.camera.updateProjectionMatrix();
+        }
+        this.orbitCameraEnabled = next.cameraPreset === 'orbit';
+        if (immediate || camPose.instantCut) {
           this.camera.position.copy(this.targetCamPos);
           this.controls.target.copy(this.targetCtrlPos);
           this.controls.update();
@@ -1884,6 +1942,12 @@ export class StudioEngine {
       this.scene.fog = new THREE.Fog(isRain ? '#B6C9D8' : '#BCE4F8', 48.0, 138.0);
       return;
     }
+    if (this.state.mode === 'rooftop-pigeon-farm' && !cfg.isChroma) {
+      const isGolden = this.state.rooftopPigeonFarm.lighting === 'golden-hour';
+      this.scene.background = new THREE.Color(isGolden ? '#F2B47A' : '#7ECBF2');
+      this.scene.fog = new THREE.Fog(isGolden ? '#FAD0A4' : '#BCE4F8', 46.0, 132.0);
+      return;
+    }
     if (this.state.mode === 'bd-fish' && !cfg.isChroma) {
       if (this.state.bdFish.showWaterTint) {
         this.scene.background = new THREE.Color('#DCEEF2');
@@ -1987,6 +2051,8 @@ export class StudioEngine {
           this.hydroponicRooftop.update(scaledTime, dt);
         } else if (this.state.mode === 'macha-goat-farm') {
           this.machaGoatFarm.update(scaledTime, dt);
+        } else if (this.state.mode === 'rooftop-pigeon-farm') {
+          this.rooftopPigeonFarm.update(scaledTime, dt);
         }
 
         // Apply deterministic export camera choreography
@@ -2246,6 +2312,19 @@ export class StudioEngine {
     );
   }
 
+  public async exportRooftopPigeonFarmGLB(): Promise<void> {
+    await exportRooftopPigeonFarmGLB(
+      this.rooftopPigeonFarm,
+      `flatcast-rooftop-pigeon-farm-${this.state.rooftopPigeonFarm.scene}-${this.state.rooftopPigeonFarm.lighting}.glb`
+    );
+  }
+  public async exportRooftopPigeonFarmJSON(): Promise<void> {
+    await exportRooftopPigeonFarmJSON(
+      this.rooftopPigeonFarm,
+      `flatcast-rooftop-pigeon-farm-${this.state.rooftopPigeonFarm.scene}-${this.state.rooftopPigeonFarm.lighting}.json`
+    );
+  }
+
   public async exportGLB(): Promise<void> {
     if (this.state.mode === 'world') {
       await this.exportWorldGLB();
@@ -2276,6 +2355,8 @@ export class StudioEngine {
       await this.exportHydroponicRooftopGLB();
     } else if (this.state.mode === 'macha-goat-farm') {
       await this.exportMachaGoatFarmGLB();
+    } else if (this.state.mode === 'rooftop-pigeon-farm') {
+      await this.exportRooftopPigeonFarmGLB();
     } else {
       await this.exportCharacterGLB();
     }
@@ -2311,6 +2392,8 @@ export class StudioEngine {
       await this.exportHydroponicRooftopJSON();
     } else if (this.state.mode === 'macha-goat-farm') {
       await this.exportMachaGoatFarmJSON();
+    } else if (this.state.mode === 'rooftop-pigeon-farm') {
+      await this.exportRooftopPigeonFarmJSON();
     } else {
       await this.exportCharacterJSON();
     }
@@ -2457,8 +2540,64 @@ export class StudioEngine {
           this.machaGoatFarm.setShotProgress('overview', 0);
         }
         this.machaGoatFarm.update(this.animElapsed, rawDelta);
+      } else if (this.state.mode === 'rooftop-pigeon-farm') {
+        if (this.state.rooftopPigeonFarm.autoPlayScenes || this.state.rooftopPigeonFarm.scene !== 'overview') {
+          const activeSpec =
+            PIGEON_SCENE_OPTIONS.find((s) => s.id === this.state.rooftopPigeonFarm.scene) ??
+            PIGEON_SCENE_OPTIONS[0];
+          this.pigeonSceneClock += rawDelta;
+          const tScene = Math.min(1, this.pigeonSceneClock / activeSpec.durationSec);
+          this.rooftopPigeonFarm.setSceneProgress(this.state.rooftopPigeonFarm.scene, tScene);
+          if (this.state.rooftopPigeonFarm.scene !== 'overview' && !this.transitioningCamera && !this.orbitCameraEnabled) {
+            const pose = this.rooftopPigeonFarm.getSceneCamera(this.state.rooftopPigeonFarm.scene, tScene);
+            if (pose.instantCut) {
+              this.camera.position.copy(pose.position);
+              this.controls.target.copy(pose.target);
+              this.camera.fov = pose.fov;
+              this.camera.updateProjectionMatrix();
+            } else {
+              this.camera.position.lerp(pose.position, 1 - Math.exp(-5 * rawDelta));
+              this.controls.target.lerp(pose.target, 1 - Math.exp(-5 * rawDelta));
+              if (Math.abs(this.camera.fov - pose.fov) > 0.05) {
+                this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, pose.fov, 1 - Math.exp(-5 * rawDelta));
+                this.camera.updateProjectionMatrix();
+              }
+            }
+          }
+          if (this.state.rooftopPigeonFarm.autoPlayScenes && this.pigeonSceneClock >= activeSpec.durationSec) {
+            this.pigeonSceneClock = 0;
+            const order = PIGEON_SCENE_OPTIONS.filter((s) => s.id !== 'overview');
+            const curIdx = order.findIndex((s) => s.id === this.state.rooftopPigeonFarm.scene);
+            const nextScene = order[(curIdx + 1) % order.length].id;
+            const nextLighting = nextScene === 'scene-6' ? 'golden-hour' : 'daylight';
+            this.state = {
+              ...this.state,
+              rooftopPigeonFarm: {
+                ...this.state.rooftopPigeonFarm,
+                scene: nextScene,
+                lighting: nextLighting,
+              },
+            };
+            this.rooftopPigeonFarm.setSceneProgress(nextScene, 0);
+            this.rooftopPigeonFarm.applyConfig(this.state.rooftopPigeonFarm);
+            const isGolden = nextLighting === 'golden-hour';
+            this.keyLight.color.set(isGolden ? '#FFD09A' : '#FFF8E6');
+            this.keyLight.intensity = isGolden ? 2.15 : 1.95;
+            this.keyLight.position.set(isGolden ? -12.0 : 10.5, isGolden ? 9.5 : 17.0, isGolden ? 11.0 : 13.0);
+            this.hemiLight.color.set(isGolden ? '#FFD8B0' : '#9AD8FF');
+            this.hemiLight.groundColor.set(isGolden ? '#B68A6E' : '#8BA4B8');
+            this.hemiLight.intensity = isGolden ? 1.15 : 1.25;
+            this.rimLight.color.set(isGolden ? '#FFC996' : '#CCE9FF');
+            this.rimLight.intensity = isGolden ? 0.85 : 0.65;
+            this.rimLight.position.set(isGolden ? 11.0 : -11.0, 8.0, -10.0);
+            this.applyBackdrop(this.state.backdrop);
+          }
+        } else {
+          this.rooftopPigeonFarm.setSceneProgress('overview', 0);
+        }
+        this.rooftopPigeonFarm.update(this.animElapsed, rawDelta);
       }
-      if (this.state.mode !== 'hilsa' && this.state.mode !== 'dragon-farm' && this.state.mode !== 'apple-date-farm' && this.state.mode !== 'hydroponic-rooftop' && this.state.mode !== 'macha-goat-farm') {
+      if (this.state.mode !== 'hilsa' && this.state.mode !== 'dragon-farm' && this.state.mode !== 'apple-date-farm' && this.state.mode !== 'hydroponic-rooftop' && this.state.mode !== 'macha-goat-farm' && this.state.mode !== 'rooftop-pigeon-farm') {
         this.keyLight.intensity = this.state.mode === 'bd-fish' ? 1.55 : 1.65;
       }
     } else {
@@ -2480,6 +2619,8 @@ export class StudioEngine {
         this.hydroponicRooftop.update(this.animElapsed, 0);
       } else if (this.state.mode === 'macha-goat-farm') {
         this.machaGoatFarm.update(this.animElapsed, 0);
+      } else if (this.state.mode === 'rooftop-pigeon-farm') {
+        this.rooftopPigeonFarm.update(this.animElapsed, 0);
       }
     }
 
@@ -2604,6 +2745,7 @@ export class StudioEngine {
     this.appleDateFarm.dispose();
     this.hydroponicRooftop.dispose();
     this.machaGoatFarm.dispose();
+    this.rooftopPigeonFarm.dispose();
     this.mats.dispose();
     this.floorMesh.geometry.dispose();
     this.floorMat.dispose();

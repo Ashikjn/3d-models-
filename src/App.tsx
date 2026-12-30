@@ -17,6 +17,7 @@ import {
   downloadStandaloneAppleDateFarmModule,
   downloadStandaloneHydroponicRooftopModule,
   downloadStandaloneMachaGoatFarmModule,
+  downloadStandaloneRooftopPigeonFarmModule,
   downloadStandaloneWasteCycleModule,
 } from './three/standaloneExporter';
 import { TopBar, type DockTabId } from './components/TopBar';
@@ -37,6 +38,7 @@ import {
   DEFAULT_APPLE_DATE_CONFIG,
   DEFAULT_HYDRO_CONFIG,
   DEFAULT_MACHA_GOAT_CONFIG,
+  DEFAULT_PIGEON_CONFIG,
   DEFAULT_WARDROBE,
   VIDEO_DIMENSIONS,
   WORLD_SHOT_PRESETS,
@@ -45,6 +47,7 @@ import {
   type AppleDateFarmConfig,
   type HydroponicRooftopConfig,
   type MachaGoatFarmConfig,
+  type RooftopPigeonFarmConfig,
   type BearConfig,
   type BearObjectId,
   type CameraPresetId,
@@ -66,7 +69,7 @@ import {
 } from './types/studio';
 
 const INITIAL_STUDIO_STATE: StudioState = {
-  mode: 'macha-goat-farm',
+  mode: 'rooftop-pigeon-farm',
   worldShot: 'old-dhaka',
   worldAnchor: 'alley_center_to_rickshaw',
   visibleWorldGroups: { ...ALL_WORLD_GROUPS_VISIBLE },
@@ -93,6 +96,7 @@ const INITIAL_STUDIO_STATE: StudioState = {
   appleDateFarm: DEFAULT_APPLE_DATE_CONFIG,
   hydroponicRooftop: DEFAULT_HYDRO_CONFIG,
   machaGoatFarm: DEFAULT_MACHA_GOAT_CONFIG,
+  rooftopPigeonFarm: DEFAULT_PIGEON_CONFIG,
 };
 
 const INITIAL_EXPORT_SETTINGS: VideoExportSettings = {
@@ -318,6 +322,13 @@ export default function App() {
     setStudio((prev) => ({
       ...prev,
       machaGoatFarm: { ...prev.machaGoatFarm, ...patch },
+    }));
+  }, []);
+
+  const handleUpdateRooftopPigeonFarm = useCallback((patch: Partial<RooftopPigeonFarmConfig>) => {
+    setStudio((prev) => ({
+      ...prev,
+      rooftopPigeonFarm: { ...prev.rooftopPigeonFarm, ...patch },
     }));
   }, []);
 
@@ -679,7 +690,7 @@ export default function App() {
   }, []);
 
   const handleExportAssetJSON = useCallback(
-    async (asset: 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => {
+    async (asset: 'rooftop-pigeon-farm' | 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => {
       const engine = engineRef.current;
       if (!engine) return;
       if (asset === 'world') {
@@ -711,6 +722,8 @@ export default function App() {
         await engine.exportHydroponicRooftopJSON();
       } else if (asset === 'macha-goat-farm') {
         await engine.exportMachaGoatFarmJSON();
+      } else if (asset === 'rooftop-pigeon-farm') {
+        await engine.exportRooftopPigeonFarmJSON();
       } else {
         await engine.exportCharacterJSON();
       }
@@ -719,7 +732,7 @@ export default function App() {
   );
 
   const handleExportAssetTXT = useCallback(
-    (asset: 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => {
+    (asset: 'rooftop-pigeon-farm' | 'macha-goat-farm' | 'hydroponic-rooftop' | 'apple-date-farm' | 'dragon-farm' | 'bd-fish' | 'hilsa' | 'goat' | 'tiger' | 'tiger-cub' | 'fish' | 'raccoon' | 'bear' | 'cow-calf' | 'world' | 'character') => {
       if (asset === 'world') {
         downloadStandaloneWasteCycleModule(studio, 'txt');
       } else if (asset === 'cow-calf') {
@@ -748,6 +761,8 @@ export default function App() {
         downloadStandaloneHydroponicRooftopModule(studio, 'txt');
       } else if (asset === 'macha-goat-farm') {
         downloadStandaloneMachaGoatFarmModule(studio, 'txt');
+      } else if (asset === 'rooftop-pigeon-farm') {
+        downloadStandaloneRooftopPigeonFarmModule(studio, 'txt');
       } else {
         downloadStandaloneCharacterModule(studio, 'txt');
       }
@@ -785,6 +800,8 @@ export default function App() {
         downloadStandaloneHydroponicRooftopModule(studio, format);
       } else if (studio.mode === 'macha-goat-farm') {
         downloadStandaloneMachaGoatFarmModule(studio, format);
+      } else if (studio.mode === 'rooftop-pigeon-farm') {
+        downloadStandaloneRooftopPigeonFarmModule(studio, format);
       } else {
         downloadStandaloneCharacterModule(studio, format);
       }
@@ -834,7 +851,8 @@ export default function App() {
 
       {/* Optional 9:16 YouTube Shorts Safe-Zone Guide (middle 70% framed) */}
       {((studio.mode === 'hydroponic-rooftop' && studio.hydroponicRooftop.showSafeZone) ||
-        (studio.mode === 'macha-goat-farm' && studio.machaGoatFarm.showSafeZone)) &&
+        (studio.mode === 'macha-goat-farm' && studio.machaGoatFarm.showSafeZone) ||
+        (studio.mode === 'rooftop-pigeon-farm' && studio.rooftopPigeonFarm.showSafeZone)) &&
         activeTab !== 'render' &&
         !exportProgress.isExporting && (
           <div className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center pt-14 pb-28">
@@ -905,6 +923,7 @@ export default function App() {
         onUpdateAppleDateFarm={handleUpdateAppleDateFarm}
         onUpdateHydroponicRooftop={handleUpdateHydroponicRooftop}
         onUpdateMachaGoatFarm={handleUpdateMachaGoatFarm}
+        onUpdateRooftopPigeonFarm={handleUpdateRooftopPigeonFarm}
         onSelectCharacter={handleSelectCharacter}
         onUpdateExportSettings={handleUpdateExportSettings}
         onSelectCameraPreset={handleSelectCameraPreset}

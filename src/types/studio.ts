@@ -114,7 +114,7 @@ export interface WardrobeConfig {
   showOutline: boolean;
 }
 
-export type StudioMode = 'character' | 'world' | 'cow-calf' | 'bear' | 'raccoon' | 'fish' | 'tiger' | 'tiger-cub' | 'goat' | 'hilsa' | 'bd-fish' | 'dragon-farm' | 'apple-date-farm' | 'hydroponic-rooftop' | 'macha-goat-farm';
+export type StudioMode = 'character' | 'world' | 'cow-calf' | 'bear' | 'raccoon' | 'fish' | 'tiger' | 'tiger-cub' | 'goat' | 'hilsa' | 'bd-fish' | 'dragon-farm' | 'apple-date-farm' | 'hydroponic-rooftop' | 'macha-goat-farm' | 'rooftop-pigeon-farm';
 
 export type FishSpeciesId =
   | 'grass-carp'
@@ -471,6 +471,7 @@ export interface StudioState {
   appleDateFarm: AppleDateFarmConfig;
   hydroponicRooftop: HydroponicRooftopConfig;
   machaGoatFarm: MachaGoatFarmConfig;
+  rooftopPigeonFarm: RooftopPigeonFarmConfig;
 }
 
 export interface VideoExportSettings {
@@ -2152,5 +2153,82 @@ export const MACHA_PROP_OPTIONS: Array<{
   { id: 'grass-bundle', label: 'Napier Grass' },
   { id: 'vaccine', label: 'Vaccine Syringe' },
 ];
+
+// ============================================================================
+// Rooftop Pigeon Farm in Bangladesh — 6-Scene 9:16 3D Flat-Vector Story
+// ============================================================================
+export type PigeonSceneId =
+  | 'overview'
+  | 'scene-1'
+  | 'scene-2'
+  | 'scene-3'
+  | 'scene-4'
+  | 'scene-5'
+  | 'scene-6';
+
+export type PigeonLightingId = 'daylight' | 'golden-hour';
+
+export type PigeonShirtId = 'teal' | 'marigold' | 'emerald';
+
+export type PigeonBottomId = 'trousers' | 'lungi';
+
+export interface RooftopPigeonFarmConfig {
+  scene: PigeonSceneId;
+  autoPlayScenes: boolean;
+  lighting: PigeonLightingId;
+  showWingTape: boolean;
+  showColorDoors: boolean;
+  showFarmer: boolean;
+  farmerShirt: PigeonShirtId;
+  farmerBottom: PigeonBottomId;
+  showSafeZone: boolean;
+}
+
+export const DEFAULT_PIGEON_CONFIG: RooftopPigeonFarmConfig = {
+  scene: 'scene-1',
+  autoPlayScenes: true,
+  lighting: 'daylight',
+  showWingTape: true,
+  showColorDoors: true,
+  showFarmer: true,
+  farmerShirt: 'teal',
+  farmerBottom: 'trousers',
+  showSafeZone: false,
+};
+
+export const PIGEON_SCENE_OPTIONS: Array<{
+  id: PigeonSceneId;
+  shortLabel: string;
+  label: string;
+  durationSec: number;
+  hint: string;
+}> = [
+  { id: 'overview', shortLabel: 'Hero Roof', label: 'Full Dhaka Rooftop Loft', durationSec: 4.5, hint: 'Garden + 20 Birds' },
+  { id: 'scene-1', shortLabel: '1. Intro (20)', label: 'Scene 1 · Sunny Rooftop & 20 Pigeons', durationSec: 6.0, hint: '0:00–0:06 · Push-In' },
+  { id: 'scene-2', shortLabel: '2. Wing Tape', label: 'Scene 2 · Escape & Wing-Tape Fix', durationSec: 8.0, hint: '0:06–0:14 · Escape → Fix' },
+  { id: 'scene-3', shortLabel: '3. Dummy Egg', label: 'Scene 3 · Dummy Egg Trick (Macro)', durationSec: 8.0, hint: '0:14–0:22 · Clay Nest' },
+  { id: 'scene-4', shortLabel: '4. Vax & Grit', label: 'Scene 4 · Disease, Eye-Drop & Grit', durationSec: 8.0, hint: '0:22–0:30 · Care Station' },
+  { id: 'scene-5', shortLabel: '5. Color Doors', label: 'Scene 5 · Fight Box → Color-Coded Loft', durationSec: 8.0, hint: '0:30–0:38 · 4 Homes' },
+  { id: 'scene-6', shortLabel: '6. Market Finale', label: 'Scene 6 · Golden-Hour Sale & Montage', durationSec: 12.0, hint: '0:38–0:50 · Aerial Out' },
+];
+
+export const PIGEON_LIGHTING_OPTIONS: Array<{
+  id: PigeonLightingId;
+  label: string;
+}> = [
+  { id: 'daylight', label: 'Bright Daylight' },
+  { id: 'golden-hour', label: 'Golden Hour' },
+];
+
+export const PIGEON_SHIRT_OPTIONS: Array<{
+  id: PigeonShirtId;
+  label: string;
+  hex: string;
+}> = [
+  { id: 'teal', label: 'Teal Polo', hex: '#1B7F80' },
+  { id: 'marigold', label: 'Marigold', hex: '#E88322' },
+  { id: 'emerald', label: 'Emerald', hex: '#2F8F62' },
+];
+
 
 
